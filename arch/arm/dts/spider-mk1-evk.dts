@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0 OR X11
+
+/dts-v1/;
+
+#include "spider-mk1.dtsi"
+
+/ {
+	model = "Pliops Spider MK-I EVK";
+	compatible = "pliops,spider-mk1-evk";
+};

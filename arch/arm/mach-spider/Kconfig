@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+if ARCH_SPIDER
+
+config ARCH_SPIDER_MK1
+	bool
+	select CPU_V8
+	help
+	  The first Cortex-A53-based SoC of the spider family.
+	  This symbol is invisble and select by boards
+
+config MACH_SPIDER_MK1_EVK
+	bool "Pliops Spider Reference Design Board"
+	select ARCH_SPIDER_MK1
+
+endif
