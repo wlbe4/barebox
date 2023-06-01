@@ -65,9 +65,11 @@ static inline void puts_ll(const char * str)
 }
 
 #else
-
+#define UARTBASE        (0xD000307000)
 static inline void putc_ll(char value)
 {
+    void *base = (void*)UARTBASE;
+    *((volatile unsigned *)base) = value;
 }
 
 static inline void puthexc_ll(unsigned char value)

@@ -6,6 +6,8 @@
 #include <printk.h>
 #include <stdarg.h>
 
+#define VERBOSE_DEBUG 
+
 #define MSG_EMERG      0    /* system is unusable */
 #define MSG_ALERT      1    /* action must be taken immediately */
 #define MSG_CRIT       2    /* critical conditions */

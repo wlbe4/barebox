@@ -7,6 +7,7 @@
  * Sysgo Real-Time Solutions, GmbH <www.elinos.com>
  * Marius Groeger <mgroeger@sysgo.de>
  */
+#define CONFIG_DEBUG_INITCALLS
 
 #ifdef CONFIG_DEBUG_INITCALLS
 #define DEBUG
