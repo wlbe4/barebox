@@ -77,11 +77,14 @@
 		uart0: serial@d000307000 {
 			/* compatible = "snps,dw-apb-uart"; */
             compatible = "arm,pl011", "arm,primecell";
+            /* compatible = "ns16550a"; */
 			reg = <0xd0 0x307000 0 0x1000>;
             clocks = <&ref_clk>, <&ref_clk>;
             clock-names = "uartclk", "apb_pclk";
             reg-shift = <2>;
             reg-io-width = <4>;
+        	current-clock = <24000000>;
+			current-speed = <115200>;
             status = "ok";
 		};
 	};

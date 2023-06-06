@@ -10,6 +10,7 @@ CONFIG_PBL_CONSOLE=y
 CONFIG_DEBUG_LL=y
 CONFIG_PBL_IMAGE=n
 ###########################################################################################
+#CONFIG_FIRMWARE_SPIDER_ATF=y
 
 CONFIG_SERIAL_DEV_BUS=y
 CONFIG_DRIVER_SERIAL_LINUX_CONSOLE=y

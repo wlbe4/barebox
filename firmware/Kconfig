@@ -28,6 +28,14 @@ config HAVE_FIRMWARE_IMX_DDR4_PMU_TRAIN
 config FIRMWARE_IMX_DDR4_PMU_TRAIN
 	bool
 
+config HAVE_FIRMWARE_SPIDER_ATF
+	bool
+	default y
+	depends on $(success,test -e $(srctree)/firmware/spider-bl31.bin)
+
+config FIRMWARE_SPIDER_ATF
+	bool
+
 config HAVE_FIRMWARE_IMX8MM_ATF
 	bool
 	default y

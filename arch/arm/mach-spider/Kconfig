@@ -12,5 +12,8 @@ config ARCH_SPIDER_MK1
 config MACH_SPIDER_MK1_EVK
 	bool "Pliops Spider Reference Design Board"
 	select ARCH_SPIDER_MK1
+   	depends on HAVE_FIRMWARE_SPIDER_ATF
+	select FIRMWARE_SPIDER_ATF
+
 
 endif
