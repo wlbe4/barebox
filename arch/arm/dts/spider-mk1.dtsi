@@ -1,22 +1,97 @@
 // SPDX-License-Identifier: GPL-2.0 OR X11
 
+
+/*
+ * ARM GICv3 bindings assume interrupts (in each range) counting from 0:
+ * PPI: 0..15
+ * SPI: 0..987
+ * Baikal-M documentation ("Interrupt map") places all interrupts into the
+ * linear map: SGI(0..15), PPI(16..31), SPI(32-1019).
+ * So real interrupt IDs in this device tree must be calculated as follows:
+ * PPI_real = PPI_from_documentation - 16
+ * SPI_real = SPI_from_documentation - 32
+ */
+ 
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
 / {
+	compatible = "spider,arm", "spider,spider-m-soc", "simple-bus";
 	#address-cells = <2>;
 	#size-cells = <2>;
+	interrupt-parent = <&gic>;
 
 	chosen {
 		stdout-path = &uart0;
 	};
 
 	aliases {
-		serial0 = &uart0;
+		serial0			= &uart0;
+		gic				= &gic;
+/*
+		gpio			= &gpio;
+		i2c0			= &i2c0;
+		i2c1			= &i2c1;
+		pvt0			= &pvt0; */
 	};
 
-    clocks {
+	psci {
+		compatible = "arm,psci-1.0", "arm,psci-0.2", "arm,psci";
+		method = "smc";
+	};
+
+	/* clock-frequency = <1000000000> equal to 1 GHz fixed
+	/* clock-frequency = <25000000> equal to 25 MHz fixed */
+	clocks {
 		ref_clk: ref_clk {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
 			clock-frequency = <24000000>;
+		};
+		cpu_clk: cpu_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <1500000000>;
+			clock-output-names = "cpuclk";
+		};
+		apb_clk: apb_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <200000000>;
+			clock-output-names = "apb_pclk";
+		};
+		uart_clk: uart_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <3686400>;
+			clock-output-names = "soc_uartclk";
+		};
+		// "SIZE": "592",
+        // "FULL_ADDR": "40000309000",
+		i3c_clk: i3c_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <100000000>;
+			clock-output-names = "soc_i3cclk";
+		};
+		i2c_clk: i2c_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <100000000>;
+			clock-output-names = "soc_i2cclk";
+		};
+		timer1_clk: timer1_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <50000000>;
+			clock-output-names = "soc_timer1clk";
+		};
+		/* "FULL_ADDR": "40000280000",
+			"FULL_END_ADDR": "40000287FFF", */
+		rst_clk: rst_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <50000000>;
+			clock-output-names = "soc_rstclk";
 		};
 	};
 
@@ -24,19 +99,42 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 
+		idle-states {
+			entry-method = "arm,psci";
+			CPU_SLEEP_0: cpu-sleep-0 {
+				compatible = "arm,idle-state";
+				arm,psci-suspend-param = <0x0010000>;
+				local-timer-stop;
+				entry-latency-us = <300>;
+				exit-latency-us = <1200>;
+				min-residency-us = <2000>;
+			};
+			CLUSTER_SLEEP_0: cluster-sleep-0 {
+				compatible = "arm,idle-state";
+				arm,psci-suspend-param = <0x1010000>;
+				local-timer-stop;
+				entry-latency-us = <400>;
+				exit-latency-us = <1200>;
+				min-residency-us = <2500>;
+			};
+		};
+
 		cpu0: cpu@0 {
 			device_type = "cpu";
 			compatible = "arm,cortex-a53";
-            clocks = <&ref_clk>;
+			clocks = <&ref_clk>;
 			reg = <0x0>;
+			enable-method = "psci";
+			cpu-idle-states = <&CPU_SLEEP_0 &CLUSTER_SLEEP_0>;
 			d-cache-size = <0x8000>;
 			d-cache-line-size = <64>;
 			d-cache-sets = <128>; // 32KiB(size)/64(line-size)=512ways/4-way set
 			i-cache-size = <0x8000>;
 			i-cache-line-size = <64>;
 			i-cache-sets = <256>; // 32KiB(size)/64(line-size)=512ways/2-way set
-            next-level-cache = <&l2>;
+			next-level-cache = <&l2>;
 		};
+		
 
    		/* Source for cache-line-size + cache-sets
 		 * https://developer.arm.com/documentation/ddi0500
@@ -54,38 +152,249 @@
 		};
 	};
 
-	timer {
-		compatible = "arm,armv8-timer";
-	};
-
 	memory@0 {
-		reg = <0x000000000 0x00000000 0x00000000 0x08000000>; /* 128M */
 		device_type = "memory";
+		reg = <0x000000000 0x00000000 0x00000000 0x08000000>; /* 128M */
+		/* 16GB */
+		/*reg = <0x00000000 0x80000000 0x0 0x80000000
+				0x00000008 0x80000000 0x1 0x80000000>; */
 	};
 
 	soc {
+		compatible = "simple-bus";
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
-        dma-ranges;
-        compatible = "simple-bus";
+		dma-ranges;
+
 		sram@c000000000 {
 			compatible = "mmio-sram";
 			reg = <0xc0 0x0 0x0 0x400000>;
+/*
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges = <0 0x2ffff000 0x1000>;
+
+			scmi_shm: scmi-sram@0 {
+				compatible = "arm,scmi-shmem";
+				reg = <0 0x80>;
+			};
+*/
+		};
+
+		// "FULL_ADDR": "40000303000",
+		// "SIZE": "256",
+		i2c0: i2c0@d000303000 {
+			compatible = "snps,designware-i2c";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			reg = <0xd0 0x303000 0x0 0x10000>;
+			interrupts = <GIC_SPI 35 IRQ_TYPE_LEVEL_HIGH>;
+			i2c-sda-hold-time-ns = <500>;
+			clock-frequency = <400000>;
+			clocks = <&i2c_clk>;
+			clock-names = "soc_i2cclk";
+			status = "disabled";
+		};
+
+		// "FULL_ADDR": "40000304000",
+		// "SIZE": "256",
+		i2c1: i2c0@d000304000 {
+			compatible = "snps,designware-i2c";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			reg = <0xd0 0x304000 0x0 0x10000>;
+			interrupts = <GIC_SPI 36 IRQ_TYPE_LEVEL_HIGH>;
+			i2c-sda-hold-time-ns = <500>;
+			clock-frequency = <400000>;
+			clocks = <&i2c_clk>;
+			clock-names = "soc_i2cclk";
+			status = "disabled";
 		};
 
 		uart0: serial@d000307000 {
 			/* compatible = "snps,dw-apb-uart"; */
-            compatible = "arm,pl011", "arm,primecell";
-            /* compatible = "ns16550a"; */
+			compatible = "arm,pl011", "arm,primecell";
 			reg = <0xd0 0x307000 0 0x1000>;
-            clocks = <&ref_clk>, <&ref_clk>;
-            clock-names = "uartclk", "apb_pclk";
+			clocks = <&ref_clk>, <&ref_clk>;
+			clock-names = "uartclk", "apb_pclk";
             reg-shift = <2>;
             reg-io-width = <4>;
         	current-clock = <24000000>;
 			current-speed = <115200>;
-            status = "ok";
+			status = "okay";
+		};
+/*
+		// AVLSP: UART1 (4000030700, 10000, SPI_133_H) 
+		uart0: serial0@d000307000 {
+			compatible = "snps,dw-apb-uart"; // "snps,uart-16550-compatible"
+			reg = <0xd0 0x307000 0x0 0x10000>;
+			interrupts = <41>;
+			reg-shift = <2>;
+			reg-io-width = <4>;
+			clocks = <&uart_clk 1>, <&apb_clk>;
+			clock-names = "soc_uartclk", "apb_pclk";
+			//dcd-override;
+			//dsr-override;
+			//cts-override;
+			//ri-override;
+			status = "disabled";
+		};
+
+		// "FULL_ADDR": "40000309000",
+		// "SIZE": "592"
+		i3c-master@d000309000 {
+			compatible = "snps,dw-i3c-master-1.00a";
+			#address-cells = <3>;
+			#size-cells = <0>;
+			reg = <0xd0 0x309000 0x1000>; // TODO: changed from original reg = <0x2000 0x1000>; where 0x200 is address
+			interrupts = <40>;
+			clocks = <&soc_i3cclk>;
+
+			eeprom@57{
+				compatible = "atmel,24c01";
+				reg = <0x57 0x0 0x10>;
+				pagesize = <0x8>;
+			};
+		};
+
+		timer {
+			compatible = "arm,armv8-timer";
+			interrupt-parent = <&gic>;
+			interrupts = <GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(8) |
+						IRQ_TYPE_LEVEL_LOW)>,
+					<GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(8) |
+						IRQ_TYPE_LEVEL_LOW)>,
+					<GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(8) |
+						IRQ_TYPE_LEVEL_LOW)>,
+					<GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(8) |
+						IRQ_TYPE_LEVEL_LOW)>;
+			clock-frequency = <1920000>;
+		};
+
+		// AVLSP: Timers (20290000, 10000, SPI_127_L)
++		timer1: timer1@20290000 {
++			compatible = "snps,dw-apb-timer-osc";
++			reg = <0x0 0x20290000 0x0 0x14>;
++			interrupts = <GIC_SPI 95 IRQ_TYPE_LEVEL_HIGH>;
++			clock-frequency = <50000000>;
++			clocks = <&timer1_clk>;
++			clock-names = "soc_timer1clk";
++			status = "disabled";
++		};
++
+		// AVLSP: Timers (20290000, 10000, SPI_128_L)
++		timer2: timer2@20290014 {
++			compatible = "snps,dw-apb-timer-sp";
++			reg = <0x0 0x20290014 0x0 0x14>;
++			interrupts = <GIC_SPI 96 IRQ_TYPE_LEVEL_HIGH>;
++			clock-frequency = <50000000>;
++			clocks = <&timer2_clk>;
++			clock-names = "soc_timer2clk";
++			status = "disabled";
++		};
++
+		// AVLSP: Timers (20290000, 10000, SPI_129_L)
++		timer3: timer3@20290028 {
++			compatible = "snps,dw-apb-timer-sp";
++			reg = <0x0 0x20290028 0x0 0x14>;
++			interrupts = <GIC_SPI 97 IRQ_TYPE_LEVEL_HIGH>;
++			clock-frequency = <50000000>;
++			clocks = <&timer3_clk>;
++			clock-names = "soc_timer3clk";
++			status = "disabled";
++		};
++
+		// AVLSP: Timers (20290000, 10000, SPI_130_L)
++		timer4: timer4@2029003c {
++			compatible = "snps,dw-apb-timer-sp";
++			reg = <0x0 0x2029003c 0x0 0x14>;
++			interrupts = <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>;
++			clock-frequency = <50000000>;
++			clocks = <&timer4_clk>;
++			clock-names = "soc_timer4clk";
++			status = "disabled";
++		};
+*/
+
+		pmu {
+			compatible = "arm,cortex-a53-pmu";
+			interrupts = <GIC_PPI 7 IRQ_TYPE_LEVEL_LOW>;
+		};
+
+		timer {
+			compatible = "arm,armv8-timer";
+			interrupt-parent = <&gic>;
+			interrupts = <GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>,
+						<GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
+						<GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
+						<GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
+		};
+
+		/* Reference: https://review.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a/+/8c00bccebe780026907806ffd7a5a77049764c30/fdts/tc0.dts */
+		gic: interrupt-controller@E000000000 {
+			compatible = "arm,gic-600", "arm,gic-v3";
+			/* Specifies the number of cells needed to encode an
+				interrupt source. Must be a single cell with a value of at least 3.
+				If the system requires describing PPI affinity, then the value must
+				be at least 4.
+
+				The 1st cell is the interrupt type; 0 for SPI interrupts, 1 for PPI
+				interrupts. Other values are reserved for future use.
+
+				The 2nd cell contains the interrupt number for the interrupt type.
+				SPI interrupts are in the range [0-987]. PPI interrupts are in the
+				range [0-15]. 
+
+				The 3rd cell is the flags, encoded as follows:
+					bits[3:0] trigger type and level flags.
+						1 = edge triggered
+						4 = level triggered
+
+				The 4th cell is a phandle to a node describing a set of CPUs this
+				interrupt is affine to. The interrupt must be a PPI, and the node
+				pointed must be a subnode of the "ppi-partitions" subnode. For
+				interrupt types other than PPI or PPIs that are not partitionned,
+				this cell must be zero. See the "ppi-partitions" node description
+				below.
+
+				Cells 5 and beyond are reserved for future use and must have a value
+				of 0 if present.*/
+			#interrupt-cells = <3>;
+			#address-cells = <2>;
+			#size-cells = <2>;
+			ranges;
+			/* Identifies the node as an interrupt controller */
+			interrupt-controller;
+			/* reg : Specifies base physical address(s) and size of the GIC
+						registers, in the following order:
+							- GIC Distributor interface (GICD)
+							- GIC Redistributors (GICR), one range per redistributor region
+							- GIC CPU interface (GICC)
+							- GIC Hypervisor interface (GICH)
+							- GIC Virtual CPU interface (GICV)
+
+						GICC, GICH and GICV are optional. */
+			reg = <0xE0 0 0 0x10000>, /* GICD */
+				<0xE0 0x10000 0 0x200000>; /* GICR */
+			//reg = <0xE0 0x2d000000 0x0 0x10000>,  /* GICD */
+			//		<0xE0 0x2d100000 0x0 0x200000>, /* GICR */
+			//		<0xE0 0x10200000 0x0 0x2000>,   /* GICC */
+			//		<0xE0 0x10210000 0x0 0x1000>,   /* GICH */
+			//		<0xE0 0x10220000 0x0 0x2000>;   /* GICV */
+			/* Interrupt source of the VGIC maintenance interrupt. */
+			interrupts = <GIC_PPI 9 IRQ_TYPE_LEVEL_HIGH>;
+			//interrupts = <0x1 0x9 0x4>;
+
+			/* GICv3 has one or more Interrupt Translation Services (ITS) that are
+				used to route Message Signalled Interrupts (MSI) to the CPUs.
+			its: gic-its@2d020000 {
+				compatible = "arm,gic-v3-its";
+				msi-controller;
+				#msi-cells = <1>;
+				// Specifies the base physical address and size of the ITS registers.
+				reg = <0x0 0x2d020000 0x0 0x20000>; // GITS
+			}; */
 		};
 	};
 };
