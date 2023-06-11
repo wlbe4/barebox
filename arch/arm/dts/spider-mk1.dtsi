@@ -160,6 +160,11 @@
 				0x00000008 0x80000000 0x1 0x80000000>; */
 	};
 
+	memory@1 {
+		device_type = "memory";
+		reg = <0x08000000 0x00000000 0x00000000 0x08000000>; /* 128M */
+	};
+
 	soc {
 		compatible = "simple-bus";
 		#address-cells = <2>;
