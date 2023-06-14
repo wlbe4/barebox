@@ -154,16 +154,73 @@
 
 	memory@0 {
 		device_type = "memory";
-		reg = <0x000000000 0x00000000 0x00000000 0x08000000>; /* 128M */
+		reg = <0x0 0x00000000 0x0 0x20000000>; /* 512M */
 		/* 16GB */
 		/*reg = <0x00000000 0x80000000 0x0 0x80000000
 				0x00000008 0x80000000 0x1 0x80000000>; */
 	};
+		//partitions {
+		//	compatible = "fixed-partitions";
+		//	#address-cells = <1>;
+		//	#size-cells = <1>;
+		//	partition@0 {
+		//		label = "barebox-pbl";
+		//		reg = <0x0000000 0x100000>;  /* 1MB */
+		//		read-only;
+		//	};
 
-	memory@1 {
-		device_type = "memory";
-		reg = <0x08000000 0x00000000 0x00000000 0x08000000>; /* 128M */
-	};
+			//partition@0 {
+			//	label = "u-boot";
+			//	reg = <0x0000000 0x180000>;  /* 1.5MB */
+			//	read-only;
+			//};
+
+			//partition@180000 {
+			//	label = "u-boot-env";
+			//	reg = <0x180000 0x20000>;    /* 128KB */
+			//	read-only;
+			//};
+
+			//partition@4000000 {
+			//	label = "uImage";
+			//	reg = <0x04000000 0x02000000>;    /* Offset 64MB, size 32MB */
+			//};
+
+			//partition@800000 {
+			//	label = "minirootfs";
+			//	reg = <0x0800000 0x400000>;    /* 4MB */
+			//};
+
+			///* Last MB is for the BBT, i.e. not writable */
+			//partition@c00000 {
+			//	label = "ubifs";
+			//	reg = <0x0c00000 0x7400000>; /* 116MB */
+			//};
+		//};
+
+    flash@0 {
+        compatible = "mtd-rom";
+        probe-type = "map_rom";
+        reg = <0x0 0x20000000 0x0 0x10000000>; /* Offset 512MB, size 256MB */
+        bank-width = <4>;
+        device-width = <1>;
+
+        #address-cells = <1>;
+        #size-cells = <1>;
+        kernel@0 { /* 16MB (minus 32KB) */
+            label = "kernel";
+            //reg = <0x0 0x00FF8000>;
+            reg =   <0x0 0x00b30000>;
+        };
+        oftree@00FF8000 { /* 32KB for DTB image */
+            label = "oftree";
+            reg = <0x00FF8000 0x00008000>;
+        };
+        rootfs@1000000 { /* Offset 512MB+16MB with size 8MB */
+            label = "rootfs";
+            reg = <0x01000000 0x00800000>;
+        };
+    };
 
 	soc {
 		compatible = "simple-bus";
