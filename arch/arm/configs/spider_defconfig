@@ -38,3 +38,12 @@ CONFIG_CMD_MEMINFO=y
 CONFIG_CMD_ARM_MMUINFO=y
 
 CONFIG_CMD_PRINTENV=y
+CONFIG_CMD_PARTITION=y
+
+########################################################################################
+CONFIG_DEFAULT_ENVIRONMENT_GENERIC_NEW=y
+# See examples in arch/arm/boards/archosg9/env
+# Further info can be found in https://www.barebox.org/doc/latest/user/defaultenv-2.html
+# Note that the scripts in /env/init directory will be executed in alphabetical order
+CONFIG_DEFAULT_ENVIRONMENT_PATH="arch/arm/boards/spider-evk/env"
+########################################################################################

@@ -1,0 +1,6 @@
+#!/bin/sh
+
+global.bootm.image=/dev/ram0.kernel
+global.bootm.oftree=/dev/ram0.oftree
+global.bootm.initrd=/dev/ram0.rootfs
+#bootm -o /dev/ram0.oftree -r /dev/ram0.rootfs /dev/ram0.kernel
