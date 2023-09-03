@@ -7,11 +7,55 @@
 // Setup the PBL stack (The barebox stack will be set to DRAM_ADDR+SZ_128M. See the call to barebox_arm_entry)
 //#define MY_STACK_TOP    (0x00000000 + SZ_128M) // Set the stack 128MB from DRAM start
 
+/*
+If we use stack 0 and hence let barebox skip the stack setting we have issue with cache.
+When we first enter spider_lowlevel_init (called from __start_spider_mk1_evk.constprop.0),
+The stack was part of GPRAM that has non-secure properies + data cache enable.
+Then, after return from arm_cpu_lowlevel_init, the memory region was changed to secure by:
+      90699 ns  ES  (000000c00000008c:d2800020) O el3h:	mov	x0,	#0x1	//	#1 	(arm_cpu_lowlevel_init)
+                    R X0 (AARCH64) 00000000 00000001
+      90701 ns  ES  (000000c000000090:b2760000) O el3h:	orr	x0,	x0,	#0x400 	(arm_cpu_lowlevel_init)
+      90701 ns  ES  (000000c000000094:d51e1100) O el3h:	msr	scr_el3,	x0 	(arm_cpu_lowlevel_init)
+                    R X0 (AARCH64) 00000000 00000401
+                    R SCR_EL3 (AARCH64) 00000401
+      90705 ns  ES  (000000c000000098:d51e115f) O el3h:	msr	cptr_el3,	xzr 	(arm_cpu_lowlevel_init)
+                    R CPTR_EL3 (AARCH64) 00000000
+      90709 ns  ES  (000000c00000009c:d53e1000) O el3h:	mrs	x0,	sctlr_el3 	(arm_cpu_lowlevel_init)
+                    R X0 (AARCH64) 00000000 00c5183d
+      90810 ns  ES  (000000c0000000a0:58000181) O el3h:	ldr	x1,	d0	<done+0x4> 	(arm_cpu_lowlevel_init)
+                    LD 000000c0000000d0  ........ ........ 00000000 0020100f  NS:c0000000d0
+                    R X1 (AARCH64) 00000000 0020100f
+      90812 ns  ES  (000000c0000000a4:8a210000) O el3h:	bic	x0,	x0,	x1 	(arm_cpu_lowlevel_init)
+                    R X0 (AARCH64) 00000000 00c50830
+      90813 ns  ES  (000000c0000000a8:d51e1000) O el3h:	msr	sctlr_el3,	x0 	(arm_cpu_lowlevel_init)
+                    R SCTLR_EL3 (AARCH64) 00c50830
+      90816 ns  ES  (000000c0000000ac:d5033fdf) O el3h:	isb 	(arm_cpu_lowlevel_init)
+      90881 ns  ES  (000000c0000000b0:14000007) O el3h:	b	cc	<done> 	(arm_cpu_lowlevel_init)
+      90986 ns  ES  (000000c0000000cc:d65f03c0) O el3h:	ret 	(done)
+      95987 ns  ES  (000000c000000be8:a8c17bfd) O el3h:	ldp	x29,	x30,	[sp],	#16 	(spider_lowlevel_init)
+                    LD 000000c0003fffa0  00000000 00000000 00000000 00000000   S:c0003fffa0
+*/
+
 #define MY_STACK_TOP    (0xC000000000 + SZ_2M)
+
+// start.c: memory at 0xc000080000, size 0x00300000
+// This address is passed to barebox to let it know SRAM free space for it to use
+#define GPRAM_ADDR      (0xC000000000 + SZ_512K)
+// This size  is passed to barebox to let it know the total size of SRAM it can use
+#define GPRAM_SIZE      (SZ_4M - SZ_1M)
+//////////////////////////////////////////////////////
 #define UARTBASE        (0xD000307000)
+//#define GCSRBASE        (0xD0001A0000)
+//#define SCRATCH_1       (0x18)
+//#define USE_GCSR_ADDR   (0xC0003FFFF0)
+
 static inline void spider_serial_putc(void *base, int c)
 {
+#ifdef GCSRBASE
+    writel(c, (void*)(GCSRBASE+SCRATCH_1));
+#else
     writel(c, base);
+#endif
 }
 
 void fw_print(const char * msg);
@@ -109,10 +153,13 @@ void spider_load_bl31(void)
 	}
 }
 
+//#define RUN_ON_GPRAM
+#define LOAD_BL31_ENTER_EL2
 ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 {
     extern char __dtb_spider_mk1_evk_start[];
-    fw_print("Hi start_spider_mk1_evk\n");
+    fw_print(__DATE__ " " __TIME__ " ");
+    fw_print("start_spider_mk1_evk\n");
     spider_lowlevel_init();
     relocate_to_current_adr();
     setup_c();
@@ -121,9 +168,16 @@ ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
     //{
     //    volatile int bp = 1; while(bp == 1) {}
     //}
+#ifdef RUN_ON_GPRAM
+    fw_print("Running from GPRAM\n");
+    barebox_arm_entry(GPRAM_ADDR, GPRAM_SIZE, __dtb_spider_mk1_evk_start);
+#else
+#ifdef LOAD_BL31_ENTER_EL2
     spider_load_bl31();
+#endif
 	/*
 	 * Standard entry we hit once we initialized both DDR and ATF
 	 */    
     barebox_arm_entry(DRAM_ADDR, SZ_128M, __dtb_spider_mk1_evk_start);
+#endif
 }
