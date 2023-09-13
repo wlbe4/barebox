@@ -155,7 +155,8 @@
 	memory@0 {
 		device_type = "memory";
 		reg = <0x00 0x00000000 0x0 0x30000000 /* 512M + 256M*/
-               0xC0 0x00000000 0x0 0x00400000  /* 4M */ >;
+        /*       0xC0 0x00000000 0x0 0x00400000  /* 4M */
+        >;
 		/* 16GB */
 		/*reg = <0x00000000 0x80000000 0x0 0x80000000
 				0x00000008 0x80000000 0x1 0x80000000>; */
@@ -254,9 +255,9 @@
 		ranges;
 		dma-ranges;
 
-		sram@c000000000 {
-			compatible = "mmio-sram";
-			reg = <0xc0 0x0 0x0 0x400000>;
+//		sram@c000000000 {
+//			compatible = "mmio-sram";
+//			reg = <0xc0 0x0 0x0 0x400000>;
 /*
 			#address-cells = <1>;
 			#size-cells = <1>;
@@ -267,7 +268,7 @@
 				reg = <0 0x80>;
 			};
 */
-		};
+//		};
 
 		// "FULL_ADDR": "40000303000",
 		// "SIZE": "256",
