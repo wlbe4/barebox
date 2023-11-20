@@ -45,24 +45,25 @@
 		ref_clk: ref_clk {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
-			clock-frequency = <24000000>;
+			clock-frequency = <1843200>;
 		};
 		cpu_clk: cpu_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <1500000000>;
+			clock-frequency = <1843200>;
 			clock-output-names = "cpuclk";
 		};
 		apb_clk: apb_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <200000000>;
+			clock-frequency = <1843200>;
 			clock-output-names = "apb_pclk";
 		};
 		uart_clk: uart_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <3686400>;
+            // When running on Zebu we need to set 1:1 so we say that current-clock is 16 x 115200
+			clock-frequency = <1843200>;
 			clock-output-names = "soc_uartclk";
 		};
 		// "SIZE": "592",
@@ -309,7 +310,7 @@
 #endif
 			reg = <0xd0 0x307000 0 0x1000>;
             //reg = <0xd0 0x1A0018 0 0x1000>;
-			clocks = <&ref_clk>, <&ref_clk>;
+			clocks = <&uart_clk>, <&ref_clk>;
 			clock-names = "uartclk", "apb_pclk";
             interrupts = <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>;
             reg-shift = <2>;
