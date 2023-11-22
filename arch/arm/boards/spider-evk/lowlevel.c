@@ -38,16 +38,20 @@ Then, after return from arm_cpu_lowlevel_init, the memory region was changed to 
 
 #define MY_STACK_TOP    (0xC000000000 + SZ_2M)
 
-// start.c: memory at 0xc000080000, size 0x00300000
-// This address is passed to barebox to let it know SRAM free space for it to use
-#define GPRAM_ADDR      (0xC000000000 + SZ_512K)
-// This size  is passed to barebox to let it know the total size of SRAM it can use
-#define GPRAM_SIZE      (SZ_4M - SZ_1M)
 //////////////////////////////////////////////////////
 #define UARTBASE        (0xD000307000)
 //#define GCSRBASE        (0xD0001A0000)
 //#define SCRATCH_1       (0x18)
 //#define USE_GCSR_ADDR   (0xC0003FFFF0)
+
+// #define RUN_ON_GPRAM
+#ifdef RUN_ON_GPRAM
+// start.c: memory at 0xc000080000, size 0x00300000
+// This address is passed to barebox to let it know SRAM free space for it to use
+#define GPRAM_ADDR      (0xC000000000 + SZ_512K)
+// This size  is passed to barebox to let it know the total size of SRAM it can use
+#define GPRAM_SIZE      (SZ_4M - SZ_1M)
+#endif
 
 static inline void spider_serial_putc(void *base, int c)
 {
@@ -102,6 +106,15 @@ static __noreturn void spider_atf_start_bl31(const void *fw, size_t fw_size, voi
 	bl31();
 	__builtin_unreachable();
 }
+
+static void wave_dump(bool b_enable)
+{
+    if (b_enable)
+        writel((uint32_t)2, 0xd0001A0128);       // led_status_3
+    else
+        writel((uint32_t)0, 0xd0001A0128);       // led_status_3
+}
+
 void spider_load_bl31(void);
 void spider_load_bl31(void)
 {
@@ -153,21 +166,21 @@ void spider_load_bl31(void)
 	}
 }
 
-//#define RUN_ON_GPRAM
-#define LOAD_BL31_ENTER_EL2
+//#define LOAD_BL31_ENTER_EL2
 ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 {
     extern char __dtb_spider_mk1_evk_start[];
+    uint32_t i = 100;
+    while (i-->0) {
+        fw_print("*");
+    }
+    fw_print("\n");
     fw_print(__DATE__ " " __TIME__ " ");
     fw_print("start_spider_mk1_evk\n");
     spider_lowlevel_init();
     relocate_to_current_adr();
     setup_c();
     pbl_set_putc(spider_serial_putc, (void *)UARTBASE);
-    //fw_print("Wait");
-    //{
-    //    volatile int bp = 1; while(bp == 1) {}
-    //}
 #ifdef RUN_ON_GPRAM
     fw_print("Running from GPRAM\n");
     barebox_arm_entry(GPRAM_ADDR, GPRAM_SIZE, __dtb_spider_mk1_evk_start);
@@ -175,6 +188,13 @@ ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 #ifdef LOAD_BL31_ENTER_EL2
     spider_load_bl31();
 #endif
+    //fw_print("Wait B4 calling barebox_arm_entry...");
+    //{
+    //    volatile int bp = 1; 
+    //    wave_dump(0);
+    //    while(bp == 1) {}
+    //}
+
 	/*
 	 * Standard entry we hit once we initialized both DDR and ATF
 	 */    
