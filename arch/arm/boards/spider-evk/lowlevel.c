@@ -52,20 +52,38 @@ Then, after return from arm_cpu_lowlevel_init, the memory region was changed to 
 // This size  is passed to barebox to let it know the total size of SRAM it can use
 #define GPRAM_SIZE      (SZ_4M - SZ_1M)
 #endif
-
+#define OFFSET_LSR          0x14    // Line Status Register
+#define FR_TX_Fifo_Full     0x20
 static inline void spider_serial_putc(void *base, int c)
 {
 #ifdef GCSRBASE
     writel(c, (void*)(GCSRBASE+SCRATCH_1));
 #else
+#if !defined(QEMU_RUN)
+    uint64_t lsr_reg = ((uint64_t)base) + OFFSET_LSR;
+    while ((readl(lsr_reg) & FR_TX_Fifo_Full) == 0) ;
+#endif
     writel(c, base);
 #endif
 }
 
 void fw_print(const char * msg);
+uint64_t read_program_counter(void) {
+    uint64_t pc;
+    __asm__ volatile ("adr %0, 1f\n1:" : "=r" (pc));
+    return pc;
+}
 
 void fw_print(const char * msg)
 {
+//    uint64_t pc = read_program_counter();
+//    char pc_string[256];
+//    char *p_pc_str = pc_string;
+//    sprintf(pc_string,"PC: 0x%llx ",pc);
+//    while (*p_pc_str)
+//    {
+//        spider_serial_putc((void *)UARTBASE,*p_pc_str++);
+//    }
     while (*msg)
     {
         spider_serial_putc((void *)UARTBASE,*msg++);
@@ -110,9 +128,9 @@ static __noreturn void spider_atf_start_bl31(const void *fw, size_t fw_size, voi
 static void wave_dump(bool b_enable)
 {
     if (b_enable)
-        writel((uint32_t)2, 0xd0001A0128);       // led_status_3
+        writel((uint32_t)2, 0xd00018A128);       // led_status_3
     else
-        writel((uint32_t)0, 0xd0001A0128);       // led_status_3
+        writel((uint32_t)0, 0xd00018A128);       // led_status_3
 }
 
 void spider_load_bl31(void);
@@ -161,16 +179,16 @@ void spider_load_bl31(void)
 		       __image_start, barebox_image_size);
 
 		get_builtin_firmware(spider_bl31_bin, &bl31, &bl31_size);
-
+        //wave_dump(1);
 		spider_atf_start_bl31(bl31, bl31_size,(void *)SPIDER_ATF_BL31_BASE_ADDR);
 	}
 }
 
-//#define LOAD_BL31_ENTER_EL2
+#define LOAD_BL31_ENTER_EL2
 ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 {
     extern char __dtb_spider_mk1_evk_start[];
-    uint32_t i = 100;
+    uint32_t i = 16;
     while (i-->0) {
         fw_print("*");
     }
@@ -190,7 +208,7 @@ ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 #endif
     //fw_print("Wait B4 calling barebox_arm_entry...");
     //{
-    //    volatile int bp = 1; 
+    //    volatile int bp = 1;
     //    wave_dump(0);
     //    while(bp == 1) {}
     //}

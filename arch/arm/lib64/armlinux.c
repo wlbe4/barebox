@@ -6,6 +6,14 @@
 #include <init.h>
 #include <bootm.h>
 
+//static void wave_dump(bool b_enable)
+//{
+//    if (b_enable)
+//        writel((uint32_t)2, 0xd00018A128);       // led_status_3
+//    else
+//        writel((uint32_t)0, 0xd00018A128);       // led_status_3
+//}
+
 static int do_bootm_linux(struct image_data *data)
 {
 	void (*fn)(unsigned long dtb, unsigned long x1, unsigned long x2,
@@ -25,7 +33,10 @@ static int do_bootm_linux(struct image_data *data)
 		return ret;
 
 	shutdown_barebox();
-
+    //wave_dump(1);
+    //pr_info("Jumping to Pliops Kernel\n");
+    //volatile int br = 0;
+    //while (br == 0) {}
 	fn(devicetree, 0, 0, 0);
 
 	return -EINVAL;
