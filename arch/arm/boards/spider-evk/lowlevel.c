@@ -91,7 +91,7 @@ void fw_print(const char * msg)
 }
 
 #define SPIDER_ATF_BL31_SIZE_LIMIT      SZ_64K
-#define SPIDER_ATF_BL33_BASE_ADDR		(0x00000000+SZ_128M)
+#define SPIDER_ATF_BL33_BASE_ADDR		0x8000              //(0x00000000+SZ_128M)
 #define SPIDER_ATF_BL31_BASE_ADDR       (0x00000000+SZ_256M)
 
 /**
@@ -216,6 +216,6 @@ ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 	/*
 	 * Standard entry we hit once we initialized both DDR and ATF
 	 */    
-    barebox_arm_entry(DRAM_ADDR, SZ_128M, __dtb_spider_mk1_evk_start);
+    barebox_arm_entry(SPIDER_ATF_BL33_BASE_ADDR, SZ_8M-SPIDER_ATF_BL33_BASE_ADDR, __dtb_spider_mk1_evk_start);
 #endif
 }
