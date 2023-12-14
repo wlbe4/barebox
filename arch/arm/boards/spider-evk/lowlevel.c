@@ -216,6 +216,6 @@ ENTRY_FUNCTION_WITHSTACK(start_spider_mk1_evk, MY_STACK_TOP, r0, r1, r2)
 	/*
 	 * Standard entry we hit once we initialized both DDR and ATF
 	 */    
-    barebox_arm_entry(SPIDER_ATF_BL33_BASE_ADDR, SZ_8M-SPIDER_ATF_BL33_BASE_ADDR, __dtb_spider_mk1_evk_start);
+    barebox_arm_entry(SPIDER_ATF_BL33_BASE_ADDR, SZ_128M-SPIDER_ATF_BL33_BASE_ADDR, __dtb_spider_mk1_evk_start);
 #endif
 }
