@@ -34,7 +34,7 @@ static int do_bootm_linux(struct image_data *data)
 
 	shutdown_barebox();
     //wave_dump(1);
-    //pr_info("Jumping to Pliops Kernel\n");
+    pr_info("Jumping to Pliops Kernel\n");
     //volatile int br = 0;
     //while (br == 0) {}
 	fn(devicetree, 0, 0, 0);
