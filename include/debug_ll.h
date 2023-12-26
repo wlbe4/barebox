@@ -66,10 +66,17 @@ static inline void puts_ll(const char * str)
 
 #else
 #define UARTBASE        (0xD000307000)
+#define OFFSET_LSR          0x14    // Line Status Register
+#define FR_TX_Fifo_Full     0x20
 static inline void putc_ll(char value)
 {
     void *base = (void*)UARTBASE;
-    *((volatile unsigned *)base) = value;
+    //*((volatile unsigned *)base) = value;
+#if !defined(QEMU_RUN)
+    uint64_t lsr_reg = ((uint64_t)base) + OFFSET_LSR;
+    while ((readl(lsr_reg) & FR_TX_Fifo_Full) == 0) ;
+#endif
+    writel(value, base);
 }
 
 static inline void puthexc_ll(unsigned char value)
