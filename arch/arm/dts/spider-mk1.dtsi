@@ -499,4 +499,44 @@
 			};
 		};
 	};
+	/* updates form imx7d.dtsi */
+	pcie@0xD003000000 {
+		compatible = "snps,dw-pcie";
+		device_type = "pci";
+
+		reg = <0xD0 0x03000000 0x0 0x00100000   /* controller registers (DBI) */
+			   0xD0 0x03100000 0x0 0x00080000   /* configuration space */
+               0xD0 0x03300000 0x0 0x00080000   /* iATU space */
+               /*0xD0 0x03380000 0x0 0x00080000*/   /* DMA space */
+               >;
+
+		reg-names = "dbi", "config", "atu"/*, "dma"*/;
+#ifdef QEMU_RUN
+		interrupts = <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>, /* Host */
+					 <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>; /* Platform */
+#else
+        /* INT 92,93 was choosen arbitraraly because we couldn't find 
+          anything on Spider and Kernel driver must have something */
+		interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>, /* Host */
+					 <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>; /* Platform */
+#endif
+		interrupt-names = "msi";
+		#address-cells = <3>;
+		#size-cells = <2>;
+#ifdef QEMU_RUN
+		num-lanes = <1>;
+#else
+		num-lanes = <4>;
+#endif
+		bus-range = <0x0 0xff>;
+
+		ranges = <0x81000000 0x0 0x00000000 0x80 0x00000000 0x0 0x00010000   /* downstream I/O 64KB */
+				  0x83000000 0x0 0x40000000 0x80 0x00010000 0x0 0x40000000>; /* non-prefetchable memory 64 bit */
+
+		msi-parent = <&its 0>;
+		#interrupt-cells = <1>;
+		msi-map = <0 &its 0 0x10000>;
+		msi-map-mask = <0xff>;
+		/* status = "disabled"; */
+	};
 };
