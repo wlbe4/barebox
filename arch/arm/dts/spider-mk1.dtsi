@@ -501,6 +501,10 @@
 			its: gic-its@E000040000 {
 				compatible = "arm,gic-v3-its";
 				msi-controller;
+                // New kernel (6.7.3) supports this quirt but it is not enough.
+                // We still need to set "rockchip,rk3588" on our root of the device tree
+                // so we can also have the gic_rdists->flags |= RDIST_FLAGS_FORCE_NON_SHAREABLE flag set.
+                // dma-noncoherent;
 				#msi-cells = <1>;
 				// Specifies the base physical address and size of the ITS registers.
 				reg = <0xE0 0x40000 0x0 0x20000>; // GITS
@@ -513,12 +517,12 @@
 		device_type = "pci";
 
 		reg = <0xD0 0x03000000 0x0 0x00100000   /* controller registers (DBI) */
-			   0xD0 0x03100000 0x0 0x00080000   /* configuration space */
-               0xD0 0x03300000 0x0 0x00080000   /* iATU space */
+               0xD0 0x03300000 0x0 0x00000200   /* iATU space - Size 512 for only 1 region */
+			   0x80 0x00000000 0x0 0x00002000   /* configuration space */
                /*0xD0 0x03380000 0x0 0x00080000*/   /* DMA space */
                >;
 
-		reg-names = "dbi", "config", "atu"/*, "dma"*/;
+		reg-names = "dbi", "atu", "config" /*, "dma"*/;
 #ifdef QEMU_RUN
 		interrupts = <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>, /* Host */
 					 <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>; /* Platform */
@@ -537,15 +541,16 @@
 		num-lanes = <4>;
 #endif
 		bus-range = <0x0 0xff>;
-        /* Outbound */
-		ranges = <0x81000000 0x0 0x00000000 0x80 0x00000000 0x0 0x00010000   /* downstream I/O 64KB */
-				  0x83000000 0x0 0x40000000 0x80 0x00010000 0x0 0x40000000>; /* non-prefetchable memory 64 bit */
-        /* Inbound - We don't have DMA and hace size is zero */
+        ranges = <0x03000000 0x0 0x00010000 0x80 0x00010000 0x0 0x4000000 >; /* non-prefetchable memory 64 bit */
 
 		msi-parent = <&its 0>;
 		#interrupt-cells = <1>;
-		msi-map = <0 &its 0 0x10000>;
-		msi-map-mask = <0xff>;
+        // Map 1:1 on RequestID's (0x100 maps to 0x100)
+        // Start from 0 and allow up to 512 RIDs
+        // The following line would probably also work:
+        // msi-map = <0x100 &its 0x100 0x1>;
+		msi-map = <0 &its 0 0x200>;
+		msi-map-mask = <0x1ff>;
 		/* status = "disabled"; */
 	};
 };
