@@ -45,25 +45,25 @@
 		ref_clk: ref_clk {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
-			clock-frequency = <1843200>;
+			clock-frequency = <25000000>;
 		};
 		cpu_clk: cpu_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <1843200>;
+			clock-frequency = <1300000000>;
 			clock-output-names = "cpuclk";
 		};
 		apb_clk: apb_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <1843200>;
+			clock-frequency = <520000000>;
 			clock-output-names = "apb_pclk";
 		};
 		uart_clk: uart_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
             // When running on Zebu we need to set 1:1 so we say that current-clock is 16 x 115200
-			clock-frequency = <1843200>;
+			clock-frequency = <25000000>;
 			clock-output-names = "soc_uartclk";
 		};
 		// "SIZE": "592",
@@ -83,7 +83,7 @@
 		timer1_clk: timer1_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <1843200>;
+			clock-frequency = <1300000000>;
 			clock-output-names = "soc_timer1clk";
 		};
 		/* "FULL_ADDR": "40000280000",
@@ -91,7 +91,7 @@
 		rst_clk: rst_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
-			clock-frequency = <1843200>;
+			clock-frequency = <25000000>;
 			clock-output-names = "soc_rstclk";
 		};
 	};
@@ -327,11 +327,14 @@
 #endif
             reg-shift = <2>;
             reg-io-width = <4>;
-        	//current-clock = <24000000>;
+            // Let driver know we already initialized UART
+            clock-frequency = <25000000>;
+            current-speed = <115200>;
+        	//current-clock = <25000000>;
 			//current-speed = <115200>;
             // When running on Zebu we need to set 1:1 so we say that current-clock is 16 x 115200
-            current-clock = <1843200>;
-            current-speed = <115200>;
+            //current-clock = <1843200>;
+            //current-speed = <115200>;
 			status = "okay";
 		};
 /*
@@ -511,6 +514,7 @@
 			};
 		};
 	};
+#if 1
 	/* updates form imx7d.dtsi */
 	pcie@D003000000 {
 		compatible = "snps,dw-pcie";
@@ -553,4 +557,5 @@
 		msi-map-mask = <0x1ff>;
 		/* status = "disabled"; */
 	};
+#endif
 };
