@@ -53,6 +53,12 @@
 			clock-frequency = <1300000000>;
 			clock-output-names = "cpuclk";
 		};
+        spi_m_clk: spi_m_clk {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <520000000>;
+			clock-output-names = "spi_m_clk";
+        };
 		apb_clk: apb_clk {
 			compatible = "fixed-clock";
 			#clock-cells = <0>;
@@ -514,7 +520,7 @@
 			};
 		};
 	};
-#if 1
+
 	/* updates form imx7d.dtsi */
 	pcie@D003000000 {
 		compatible = "snps,dw-pcie";
@@ -557,5 +563,39 @@
 		msi-map-mask = <0x1ff>;
 		/* status = "disabled"; */
 	};
-#endif
+
+    spi@D0003D0000 {
+        compatible = "snps,dw-apb-ssi";
+        #address-cells = <2>;
+        #size-cells = <0>;
+        reg = <0xD0 0x003D0000 0x0 0x1000>;
+        clocks = <&spi_m_clk>;
+        clock-names = "ssi_clk";
+
+        // interrupts = <10>;
+
+        flash@0 {
+            compatible = "micron,mt25qu02g", "jedec,spi-nor";
+            reg = <0x0>;
+            #address-cells = <1>;
+            #size-cells = <1>;        
+            spi-max-frequency = <40000000>;
+            spi-tx-bus-width = <1>;
+            spi-rx-bus-width = <4>;       
+            m25p,fast-read;
+            partition@0 {
+                label = "BL2.BIN";
+                reg = <0x00000000 0x0C0000>;  // 768KB
+            };
+            partition@1 {
+                label = "LINUX.BIN";
+                reg = <0x0C0000 0x01F40000>;  // 768KB - 32MB
+            };
+            partition@3 {
+                label = "FREE";
+                reg = <0x02000000 0x0E000000>;  // 32MB - 256MB
+            };
+        };
+    };
+
 };
