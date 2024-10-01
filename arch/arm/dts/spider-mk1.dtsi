@@ -520,6 +520,34 @@
 			};
 		};
 	};
+    // spider_err_int.cpu_macro_err_int
+    spider_err_int: interrupt-controller@d00018cd00 {
+        compatible = "pliops,plinterrupts";
+        status = "okay";
+        label = "Test";
+        my_value = <12>;
+        interrupt-parent = <&gic>;
+        reg = <0xd0 0x18cd00 0x0 0x1000>;
+        // Keep the names list match to the interrupts
+        interrupt-names =   "ERR_INT_ID",
+                            "SBIT_INT_ID",
+                            "DBIT_INT_ID",
+                            "INT_ID",
+                            "PARITY_INT_ID",
+                            "CPU_HWSW_INT_ID",
+                            "CPU_SWHW_INT_ID",
+                            "CMAN_HWSW_INT_ID",
+                            "CMAN_SWHW_INT_ID";
+        interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>, // ERR_INT_ID
+                     <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>, // SBIT_INT_ID
+                     <GIC_SPI 33 IRQ_TYPE_LEVEL_HIGH>, // DBIT_INT_ID
+                     <GIC_SPI 45 IRQ_TYPE_LEVEL_HIGH>, // INT_ID
+                     <GIC_SPI 91 IRQ_TYPE_LEVEL_HIGH>, // PARITY_INT_ID
+                     <GIC_SPI  8 IRQ_TYPE_LEVEL_HIGH>, // CPU_HWSW_INT_ID
+                     <GIC_SPI  9 IRQ_TYPE_LEVEL_HIGH>, // CPU_SWHW_INT_ID
+                     <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>, // CMAN_HWSW_INT_ID
+                     <GIC_SPI 90 IRQ_TYPE_LEVEL_HIGH>; // CMAN_SWHW_INT_ID
+    };
 
 	/* updates form imx7d.dtsi */
 	pcie@D003000000 {
