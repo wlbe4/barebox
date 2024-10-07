@@ -68,11 +68,11 @@ static inline void spider_serial_putc(void *base, int c)
 }
 
 void fw_print(const char * msg);
-uint64_t read_program_counter(void) {
-    uint64_t pc;
-    __asm__ volatile ("adr %0, 1f\n1:" : "=r" (pc));
-    return pc;
-}
+//uint64_t read_program_counter(void) {
+//    uint64_t pc;
+//    __asm__ volatile ("adr %0, 1f\n1:" : "=r" (pc));
+//    return pc;
+//}
 
 void fw_print(const char * msg)
 {
@@ -125,13 +125,13 @@ static __noreturn void spider_atf_start_bl31(const void *fw, size_t fw_size, voi
 	__builtin_unreachable();
 }
 
-static void wave_dump(bool b_enable)
-{
-    if (b_enable)
-        writel((uint32_t)2, 0xd00018A128);       // led_status_3
-    else
-        writel((uint32_t)0, 0xd00018A128);       // led_status_3
-}
+//static void wave_dump(bool b_enable)
+//{
+//    if (b_enable)
+//        writel((uint32_t)2, 0xd00018A128);       // led_status_3
+//    else
+//        writel((uint32_t)0, 0xd00018A128);       // led_status_3
+//}
 
 void spider_load_bl31(void);
 void spider_load_bl31(void)

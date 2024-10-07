@@ -61,5 +61,5 @@ CONFIG_ZSTD_DECOMPRESS=y
 CONFIG_XZ_DECOMPRESS=y
 
 CONFIG_BOOTM_FITIMAGE=y
-# Allocat 32MB instead of the default 4MB so we can load a FIT image
-CONFIG_MALLOC_SIZE=0x2000000
+# Allocat 48MB instead of the default 4MB so we can load a FIT image
+CONFIG_MALLOC_SIZE=0x3000000
