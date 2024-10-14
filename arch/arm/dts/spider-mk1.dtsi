@@ -592,6 +592,24 @@
 		/* status = "disabled"; */
 	};
 
+#if 0   
+    // Using Linux spi driver + mdtblock driver is not working well.
+    // 1. The SPI driver changes something in either the SPI controller 
+    //    or the flash device itself that makes it problematic to reset into BL1
+    //    only after running "poweroff" the state comes back and reset is working.
+    //    To be more percise, it's not the reset that fails it is the BL1 code fails with ToC CRC32 error.
+    //    It could be that the driver changes the device to work in 4 address byte mode and since our BL1 
+    //    uses 3 address mode it reads data incorrectly causing the CRC32 error.
+    // 2. Using the MTD block device and mount JFFS2 on partition 2 is not working well.
+    //    It looks like the image that we create with mkfs.jffs2 is not matching the jffs2 driver that we use.
+    //    In any case, even if we do have a fix for that we saw in Viper that we must load the whole partition
+    //    (16MB) so the mounted JFFS2 will work properly.
+    // Conclution: We will use the same QSPI driver that we already have and used on BL1 and BL2.
+    //    The flash address 0x400_0000 is currently used to store a cpio image acompanied with a ToC with the same
+    //    format as we are using on BL1.
+    //    The fw/spider project on roadster_sw repo is building all needed files (plinterrupts.ko and xfw) and it
+    //    packs them as a cpio archive which in turn going through our fw_image_builder.py script to add a ToC header.
+    //    The ToC includes information on the image size, crc32 and ECDSA signature. 
     spi@D0003D0000 {
         compatible = "snps,dw-apb-ssi";
         #address-cells = <2>;
@@ -599,8 +617,7 @@
         reg = <0xD0 0x003D0000 0x0 0x1000>;
         clocks = <&spi_m_clk>;
         clock-names = "ssi_clk";
-
-        // interrupts = <10>;
+        interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>;
 
         flash@0 {
             compatible = "micron,mt25qu02g", "jedec,spi-nor";
@@ -608,6 +625,7 @@
             #address-cells = <1>;
             #size-cells = <1>;        
             spi-max-frequency = <40000000>;
+            erase-size = <0x10000>;
             spi-tx-bus-width = <1>;
             spi-rx-bus-width = <4>;       
             m25p,fast-read;
@@ -617,13 +635,17 @@
             };
             partition@1 {
                 label = "LINUX.BIN";
-                reg = <0x0C0000 0x01F40000>;  // 768KB - 32MB
+                reg = <0x0C0000 0x01F40000>;  // 768KB - 64MB
+            };
+            partition@2 {
+                label = "FW";
+                reg = <0x04000000 0x01000000>;  // 64MB - 80MB
             };
             partition@3 {
                 label = "FREE";
-                reg = <0x02000000 0x0E000000>;  // 32MB - 256MB
+                reg = <0x05000000 0x0B000000>;  // 80MB - 256MB
             };
         };
     };
-
+#endif
 };
