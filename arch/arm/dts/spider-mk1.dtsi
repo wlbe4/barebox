@@ -537,7 +537,9 @@
                             "CPU_HWSW_INT_ID",
                             "CPU_SWHW_INT_ID",
                             "CMAN_HWSW_INT_ID",
-                            "CMAN_SWHW_INT_ID";
+                            "CMAN_SWHW_INT_ID",
+							"GPIO_23_INT_ID",	// main current monitor
+							"GPIO_1_INT_ID";	// supercap current monitor
         interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>, // ERR_INT_ID
                      <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>, // SBIT_INT_ID
                      <GIC_SPI 33 IRQ_TYPE_LEVEL_HIGH>, // DBIT_INT_ID
@@ -546,7 +548,9 @@
                      <GIC_SPI  8 IRQ_TYPE_LEVEL_HIGH>, // CPU_HWSW_INT_ID
                      <GIC_SPI  9 IRQ_TYPE_LEVEL_HIGH>, // CPU_SWHW_INT_ID
                      <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>, // CMAN_HWSW_INT_ID
-                     <GIC_SPI 90 IRQ_TYPE_LEVEL_HIGH>; // CMAN_SWHW_INT_ID
+                     <GIC_SPI 90 IRQ_TYPE_LEVEL_HIGH>, // CMAN_SWHW_INT_ID
+					 <GIC_SPI 72 IRQ_TYPE_LEVEL_HIGH>, // GPIO_23_INT_ID
+					 <GIC_SPI 59 IRQ_TYPE_LEVEL_HIGH>; // GPIO_1_INT_ID
     };
 
 	/* updates form imx7d.dtsi */
