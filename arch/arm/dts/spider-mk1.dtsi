@@ -161,8 +161,9 @@
 
 	memory@0 {
 		device_type = "memory";
-		reg = <0x00 0x00000000 0x0 0x30000000>; /* 512M + 256M*/
+		reg = <0x00 0x00000000 0x0 0x70000000>; /* 1536M + 256M*/
 	};
+    
     reserved-memory {
         #address-cells = <2>;
         #size-cells = <2>;
@@ -171,6 +172,17 @@
             compatible = "ramoops";
             reg = <0xC0 0x00000000 0x0 0x00400000>; // 4MB block starting at 0xc000000000
         };
+
+        reserved_dram_block: pliops_dram_buffer@40000000 {
+            compatible = "ramoops";
+            reg = <0x00 0x80000000 0xB 0x80000000>; // 46GB block starting at 0x80000000
+        };
+
+        reserved_pcie_bridge_block: pcie_bridge_buffer@400000 {
+            compatible = "ramoops";
+            reg = <0x00 0x00100000 0x0 0x00100000>; // 1MB block starting at 0x100000
+        };
+
         //reserved_block: gcsr_regs@D00018A000 {
         //    compatible = "ramoops";
         //    reg = <0xD0 0x0018A000 0x0 0x1000>; // 4KB block starting at 0xD00018A000
