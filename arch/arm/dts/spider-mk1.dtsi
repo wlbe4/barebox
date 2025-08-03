@@ -560,8 +560,8 @@
                             "GPIO_20_INT_ID",   // GP_0V75_ALERT_N
                             "SMBUS_S_INT_ID",   // SMBUS slave   
                             "PVT_CTRL_0_INT_ID",// pvt ctrl 0
-                            "PVT_CTRL_1_INT_ID";// pvt ctrl 1
- 
+                            "PVT_CTRL_1_INT_ID",// pvt ctrl 1
+                            "WDT_INT_ID";       // wdt
 
         interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>, // ERR_INT_ID
                      <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>, // SBIT_INT_ID
@@ -582,7 +582,8 @@
                      <GIC_SPI 69 IRQ_TYPE_LEVEL_HIGH>, // GPIO_20_INT_ID
                      <GIC_SPI 39 IRQ_TYPE_LEVEL_HIGH>, // SMBUS_S_INT_ID
                      <GIC_SPI 43 IRQ_TYPE_LEVEL_HIGH>, // PVT_CTRL_0_INT_ID
-                     <GIC_SPI 44 IRQ_TYPE_LEVEL_HIGH>; // PVT_CTRL_1_INT_ID
+                     <GIC_SPI 44 IRQ_TYPE_LEVEL_HIGH>, // PVT_CTRL_1_INT_ID
+                     <GIC_SPI 55 IRQ_TYPE_LEVEL_HIGH>; // WDT_INT_ID
     };
 
 	/* updates form imx7d.dtsi */
