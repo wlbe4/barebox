@@ -175,7 +175,7 @@
 
         reserved_dram_block: pliops_dram_buffer@40000000 {
             compatible = "ramoops";
-            reg = <0x00 0x80000000 0xB 0x80000000>; // 46GB block starting at 0x80000000
+            reg = <0x00 0x80000000 0x7 0x80000000>; // 30GB block starting at 0x80000000
         };
 
         reserved_pcie_bridge_block: pcie_bridge_buffer@400000 {
