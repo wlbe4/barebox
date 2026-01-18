@@ -450,7 +450,7 @@
 
 		pmu {
 			compatible = "arm,cortex-a53-pmu";
-			interrupts = <GIC_PPI 7 IRQ_TYPE_LEVEL_LOW>;
+			interrupts = <GIC_PPI 9 IRQ_TYPE_LEVEL_LOW>;
 		};
 
 		timer {
